@@ -51,7 +51,7 @@ Rým sdružený AABB, střídavý ABAB, obkročný ABBA. Trochej (– ∪), jamb
         questions: [
           ch("„Celé město ztichlo.“ – jaký jde o prostředek?", ["metafora", "metonymie", "oxymóron", "epiteton"], 1, "Město = lidé ve městě (vnitřní souvislost)."),
           ch("„Noha stolu“ je příklad:", ["metonymie", "metafory", "hyperboly", "personifikace"], 1, "Přenesení na základě vnější podobnosti."),
-          ch("„Hořký med“ je příklad:", ["oxymóronu", "epitetu", "eufemismu", "litotes"], 0),
+          ch("„Výmluvné mlčení“ je příklad:", ["oxymóronu", "epitetu", "eufemismu", "litotes"], 0),
           ch("„Byl to jen zvuk, byl to jen dech, byl to jen sen“ – opakování na začátku je:", ["epifora", "anafora", "epizeuxis", "gradace"], 1),
           ch("„Hvězdy na nás mrkaly.“", ["přirovnání", "personifikace", "ironie", "synekdocha"], 1),
           ch("„Už na tebe čekám věčnost!“", ["litotes", "hyperbola", "eufemismus", "apostrofa"], 1),
