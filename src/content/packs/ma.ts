@@ -9,7 +9,7 @@ export const maPacks: Pack[] = [
     subject: "ma",
     title: "Matematika – okruhy didaktického testu",
     description:
-      "15 okruhů jako u státní maturity: vzorce s postupy, typové příklady s automatickým hodnocením a kartičky se vzorci.",
+      "16 okruhů jako u státní maturity: vzorce s postupy, typové příklady s automatickým hodnocením a kartičky se vzorci.",
     topics: [
       // -------------------------------------------------------------------
       {
