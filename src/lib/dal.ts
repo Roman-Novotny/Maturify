@@ -175,19 +175,90 @@ export const countDueFlashcards = cache(async () => {
   return count ?? 0;
 });
 
-export async function getTopicCounts() {
+/**
+ * Supabase vrací z jednoho dotazu nejvýš 1000 řádků – u počítání otázek a kartiček
+ * (stovky témat z Notionu + balíčky) by čísla tiše přestala sedět. Proto stránkujeme.
+ */
+async function selectAllTopicIds(table: "questions" | "flashcards" | "materials") {
   const { supabase } = await requireUser();
+  const PAGE = 1000;
+  const rows: { topic_id: string | null }[] = [];
+  for (let from = 0; from < 50_000; from += PAGE) {
+    const { data, error } = await supabase.from(table).select("topic_id").order("id").range(from, from + PAGE - 1);
+    if (error || !data) break;
+    rows.push(...data);
+    if (data.length < PAGE) break;
+  }
+  return rows;
+}
+
+export async function getTopicCounts() {
   const [q, c, m] = await Promise.all([
-    supabase.from("questions").select("topic_id"),
-    supabase.from("flashcards").select("topic_id"),
-    supabase.from("materials").select("topic_id"),
+    selectAllTopicIds("questions"),
+    selectAllTopicIds("flashcards"),
+    selectAllTopicIds("materials"),
   ]);
-  const count = (rows: { topic_id: string | null }[] | null) => {
+  const count = (rows: { topic_id: string | null }[]) => {
     const map = new Map<string, number>();
-    for (const r of rows ?? []) if (r.topic_id) map.set(r.topic_id, (map.get(r.topic_id) ?? 0) + 1);
+    for (const r of rows) if (r.topic_id) map.set(r.topic_id, (map.get(r.topic_id) ?? 0) + 1);
     return map;
   };
-  return { questions: count(q.data), cards: count(c.data), materials: count(m.data) };
+  return { questions: count(q), cards: count(c), materials: count(m) };
+}
+
+/** Témata předmětu s texty otázek, kartiček a názvy materiálů – pro import balíčků bez duplicit. */
+export async function loadExistingTopics(subjectId: SubjectId) {
+  const { supabase } = await requireUser();
+  const { data: topics, error } = await supabase.from("topics").select("id, title, sort").eq("subject_id", subjectId);
+  if (error) throw error;
+  const ids = (topics ?? []).map((t) => t.id);
+
+  const PAGE = 1000;
+  async function all<T>(fetchPage: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>) {
+    const rows: T[] = [];
+    for (let from = 0; ids.length && from < 50_000; from += PAGE) {
+      const { data, error: e } = await fetchPage(from, from + PAGE - 1);
+      if (e) throw e;
+      rows.push(...(data ?? []));
+      if ((data ?? []).length < PAGE) break;
+    }
+    return rows;
+  }
+  const [questions, cards, materials] = await Promise.all([
+    all((f, t) => supabase.from("questions").select("topic_id, prompt").in("topic_id", ids).order("id").range(f, t)),
+    all((f, t) => supabase.from("flashcards").select("topic_id, front").in("topic_id", ids).order("id").range(f, t)),
+    all((f, t) => supabase.from("materials").select("topic_id, title").in("topic_id", ids).order("id").range(f, t)),
+  ]);
+  const group = <T extends { topic_id: string | null }>(rows: T[], pick: (r: T) => string) => {
+    const map = new Map<string, string[]>();
+    for (const r of rows) if (r.topic_id) map.set(r.topic_id, [...(map.get(r.topic_id) ?? []), pick(r)]);
+    return map;
+  };
+  const q = group(questions, (r) => r.prompt);
+  const c = group(cards, (r) => r.front);
+  const m = group(materials, (r) => r.title);
+  const existing = (topics ?? []).map((t) => ({
+    id: t.id,
+    title: t.title,
+    sort: t.sort,
+    questionPrompts: q.get(t.id) ?? [],
+    cardFronts: c.get(t.id) ?? [],
+    materialTitles: m.get(t.id) ?? [],
+  }));
+  return { supabase, existing };
+}
+
+/** Kolik témat z daného seznamu názvů už uživatel má (podle předmětu). */
+export async function getTopicTitlesBySubject() {
+  const { supabase } = await requireUser();
+  const { data } = await supabase.from("topics").select("subject_id, title");
+  const map = new Map<SubjectId, Set<string>>();
+  for (const t of data ?? []) {
+    const key = t.subject_id as SubjectId;
+    if (!map.has(key)) map.set(key, new Set());
+    map.get(key)!.add(t.title.replace(/\s+/g, " ").trim().toLowerCase());
+  }
+  return map;
 }
 
 // ---------------------------------------------------------------------------

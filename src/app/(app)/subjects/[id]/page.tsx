@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, Play } from "lucide-react";
-import { Button, Card, CardTitle, EmptyState, ProgressRing, Select, SubjectIcon } from "@/components/ui";
+import { ChevronLeft, Package, Play } from "lucide-react";
+import { Button, buttonClass, Card, CardTitle, EmptyState, ProgressRing, Select, SubjectIcon } from "@/components/ui";
 import type { SubjectId } from "@/lib/database.types";
 import { getProgress, getSubject, getTopicCounts, getTopics } from "@/lib/dal";
 import { computeReadiness } from "@/lib/planner";
 import { SUBJECT_MODULES } from "@/lib/subjects";
+import { PACKS } from "@/content";
 import { startTest } from "../../study-actions";
 import { AddTopicForms, TopicRow } from "./topic-ui";
 
@@ -67,16 +68,41 @@ export default async function SubjectPage({ params, searchParams }: PageProps<"/
             </ul>
           ) : (
             <EmptyState title="Zatím tu nejsou žádná témata">
-              Přidej témata podle požadavků své školy – ručně, nebo vlož celý seznam najednou.
+              Přidej témata podle požadavků své školy – ručně, nebo vlož celý seznam najednou.{" "}
+              {PACKS.some((p) => p.subject === subject.id) && (
+                <>
+                  Nebo začni s{" "}
+                  <Link href={`/packs?subject=${subject.id}`} className="text-primary underline">
+                    hotovým balíčkem
+                  </Link>
+                  .
+                </>
+              )}
             </EmptyState>
           )}
         </Card>
 
         <div className="space-y-6">
+          {PACKS.some((p) => p.subject === subject.id) && (
+            <Card>
+              <CardTitle icon={<Package size={16} />}>Hotový obsah</CardTitle>
+              <p className="mb-3 text-sm text-muted">
+                Témata s výkladem, otázkami do testů a kartičkami – naimportuješ jedním klikem.
+              </p>
+              <Link href={`/packs?subject=${subject.id}`} className={buttonClass({ variant: "secondary" }) + " w-full"}>
+                Otevřít balíčky
+              </Link>
+            </Card>
+          )}
           <AddTopicForms subjectId={subject.id} hint={info.topicHint} />
           <Card>
             <CardTitle icon={<Play size={16} />}>Test z celého předmětu</CardTitle>
-            {empty && <p className="mb-3 text-sm text-warning">Zatím tu nejsou žádné otázky – přidej je u jednotlivých témat.</p>}
+            {empty && (
+              <p className="mb-3 text-sm text-warning">
+                Zatím tu nejsou žádné otázky – přidej je u jednotlivých témat, nebo naimportuj{" "}
+                <Link href={`/packs?subject=${subject.id}`} className="underline">hotový balíček</Link>.
+              </p>
+            )}
             {questionTotal ? (
               <form action={startTest} className="space-y-3">
                 <input type="hidden" name="subject_id" value={subject.id} />

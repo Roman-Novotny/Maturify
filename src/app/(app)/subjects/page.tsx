@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { Card, PageHeader, ProgressBar, SubjectIcon } from "@/components/ui";
+import { ArrowRight, Package } from "lucide-react";
+import { buttonClass, Card, PageHeader, ProgressBar, SubjectIcon } from "@/components/ui";
 import { getProgress, getSubjects, getTopics } from "@/lib/dal";
 import { computeReadiness } from "@/lib/planner";
 import { SUBJECT_MODULES } from "@/lib/subjects";
@@ -15,7 +15,15 @@ export default async function SubjectsPage() {
 
   return (
     <div className="animate-in">
-      <PageHeader title="Předměty" subtitle="Každý předmět má vlastní témata, materiály a typy procvičování." />
+      <PageHeader
+        title="Předměty"
+        subtitle="Každý předmět má vlastní témata, materiály a typy procvičování."
+        action={
+          <Link href="/packs" className={buttonClass({ variant: "secondary" })}>
+            <Package size={16} /> Hotové balíčky
+          </Link>
+        }
+      />
       <div className="grid gap-4 md:grid-cols-2">
         {perSubject.map(({ subject, readiness, topicCount }) => {
           const info = SUBJECT_MODULES[subject.id];
