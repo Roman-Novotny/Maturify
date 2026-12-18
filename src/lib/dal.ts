@@ -152,7 +152,11 @@ export async function getTestRuns({ topicId, limit = 10 }: { topicId?: string; l
   return data;
 }
 
-export async function getDueFlashcards({ topicId, limit = 100 }: { topicId?: string; limit?: number } = {}) {
+export async function getDueFlashcards({
+  topicId,
+  topicIds,
+  limit = 100,
+}: { topicId?: string; topicIds?: string[]; limit?: number } = {}) {
   const { supabase } = await requireUser();
   let q = supabase
     .from("flashcards")
@@ -161,6 +165,7 @@ export async function getDueFlashcards({ topicId, limit = 100 }: { topicId?: str
     .order("due_at")
     .limit(limit);
   if (topicId) q = q.eq("topic_id", topicId);
+  else if (topicIds) q = q.in("topic_id", topicIds.length ? topicIds : ["00000000-0000-0000-0000-000000000000"]);
   const { data, error } = await q;
   if (error) throw error;
   return data;

@@ -24,9 +24,9 @@ import { QuestionsPanel } from "./questions-panel";
 import { ScoreSparkline } from "./sparkline";
 
 const TABS = [
+  { id: "materials", label: "Výklad a materiály" },
   { id: "questions", label: "Otázky" },
   { id: "cards", label: "Kartičky" },
-  { id: "materials", label: "Materiály" },
   { id: "history", label: "Pokrok" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
@@ -39,18 +39,19 @@ export async function generateMetadata({ params }: PageProps<"/subjects/[id]/top
 
 export default async function TopicPage({ params, searchParams }: PageProps<"/subjects/[id]/topics/[topicId]">) {
   const [{ id, topicId }, sp] = await Promise.all([params, searchParams]);
-  const tab: Tab = TABS.some((t) => t.id === sp.tab) ? (sp.tab as Tab) : "questions";
-
   const [subject, topic] = await Promise.all([getSubject(id), getTopic(topicId)]);
   if (!subject || !topic || topic.subject_id !== subject.id) notFound();
 
-  const [questions, cards, dueCards, progress, ai] = await Promise.all([
+  const [questions, cards, dueCards, progress, ai, materials] = await Promise.all([
     getQuestions(topic.id),
     getFlashcards(topic.id),
     getDueFlashcards({ topicId: topic.id }),
     getProgress(),
     getAiStatus(),
+    getMaterials(topic.id),
   ]);
+  // Kdo téma otevře poprvé, chce se nejdřív učit – když je výklad, začni jím.
+  const tab: Tab = TABS.some((t) => t.id === sp.tab) ? (sp.tab as Tab) : materials.length ? "materials" : "questions";
   const p = progress.find((x) => x.topic_id === topic.id);
   const mastery = p?.mastery ?? 0;
   const base = `/subjects/${subject.id}/topics/${topic.id}`;
@@ -130,7 +131,8 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/su
       {/* Záložky */}
       <nav className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-border" aria-label="Sekce tématu">
         {TABS.map((t) => {
-          const count = t.id === "questions" ? questions.length : t.id === "cards" ? cards.length : null;
+          const count =
+            t.id === "questions" ? questions.length : t.id === "cards" ? cards.length : t.id === "materials" ? materials.length : null;
           return (
             <Link
               key={t.id}
@@ -152,7 +154,7 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/su
       {tab === "cards" && (
         <CardsPanel topicId={topic.id} cards={cards} hasQuestions={questions.some((q) => q.reference)} aiAvailable={ai.available} />
       )}
-      {tab === "materials" && <MaterialsPanel topicId={topic.id} materials={await getMaterials(topic.id)} aiAvailable={ai.available} />}
+      {tab === "materials" && <MaterialsPanel topicId={topic.id} materials={materials} aiAvailable={ai.available} />}
       {tab === "history" && <HistoryPanel topicId={topic.id} />}
     </div>
   );

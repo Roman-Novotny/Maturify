@@ -19,6 +19,22 @@ export type RunnerQuestion = {
   answered: boolean;
 };
 
+/** Stabilní promíchání možností podle id otázky – pořadí se nemění při překreslení ani po obnovení stránky,
+ *  ale správná odpověď není pořád na stejném místě. Vrací indexy původních možností. */
+export function shuffledOrder(id: string, length: number) {
+  let seed = 0;
+  for (const ch of id) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  const order = Array.from({ length }, (_, i) => i);
+  for (let i = length - 1; i > 0; i--) {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    const j = seed % (i + 1);
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
+const formatNumber = (n: number | null | undefined) => (n === null || n === undefined ? "" : String(n).replace(".", ","));
+
 const SELF_SCORES = [
   { value: 0, label: "Nevěděl/a", color: "var(--danger)" },
   { value: 0.25, label: "Málo", color: "var(--danger)" },
@@ -61,12 +77,35 @@ export function TestRunner({
   const startedAt = useRef(0);
   const q = questions[index];
   const isSelfGraded = q && (q.kind === "open" || q.kind === "oral");
+  const order = useMemo(() => (q?.options ? shuffledOrder(q.id, q.options.length) : []), [q]);
 
   useEffect(() => {
     startedAt.current = Date.now();
   }, [index]);
 
   const finish = () => startTransition(() => finishTest(runId));
+
+  // Klávesnice u výběrových otázek: 1–9 / A–D vybere možnost, Enter zkontroluje / pokračuje.
+  const keyState = useRef({ submit: () => {}, next: () => {} });
+  useEffect(() => {
+    if (!q || q.kind !== "choice") return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLElement && e.target.closest("input, textarea, select")) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const key = e.key.toLowerCase();
+      const pos = /^[1-9]$/.test(key) ? Number(key) - 1 : /^[a-d]$/.test(key) ? key.charCodeAt(0) - 97 : -1;
+      if (pos >= 0 && pos < order.length && !result) {
+        setAnswer(String(order[pos]));
+        e.preventDefault();
+      } else if (key === "enter" && !(e.target instanceof HTMLButtonElement)) {
+        if (result) keyState.current.next();
+        else keyState.current.submit();
+        e.preventDefault();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [q, order, result]);
 
   // Všechno zodpovězeno (např. po obnovení stránky) → rovnou vyhodnotit.
   useEffect(() => {
@@ -117,6 +156,13 @@ export function TestRunner({
     setIndex((i) => i + 1);
   }
 
+  keyState.current = {
+    submit: () => {
+      if (answer.trim() && !pending) submit();
+    },
+    next,
+  };
+
   if (!q) {
     return (
       <Card className="text-center">
@@ -145,7 +191,8 @@ export function TestRunner({
 
         {q.kind === "choice" && q.options && (
           <div className="grid gap-2" role="radiogroup">
-            {q.options.map((o, i) => {
+            {order.map((i, pos) => {
+              const o = q.options![i];
               const chosen = answer === String(i);
               const isCorrect = result && result.correct_option === i;
               const isWrong = result && chosen && result.correct_option !== i;
@@ -169,12 +216,13 @@ export function TestRunner({
                   )}
                 >
                   <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-panel-2 text-sm font-medium">
-                    {String.fromCharCode(65 + i)}
+                    {String.fromCharCode(65 + pos)}
                   </span>
                   {o}
                 </button>
               );
             })}
+            <p className="hidden text-xs text-muted md:block">Tip: vybírej klávesami 1–{order.length}, potvrď Enterem.</p>
           </div>
         )}
 
@@ -256,7 +304,7 @@ export function TestRunner({
               ) : (
                 <>
                   <XCircle size={18} className="text-danger" /> Špatně
-                  {q.kind === "numeric" && <span className="font-normal"> – správně je {result.numeric_answer}</span>}
+                  {q.kind === "numeric" && <span className="font-normal"> – správně je {formatNumber(result.numeric_answer)}</span>}
                 </>
               )}
             </p>
@@ -287,9 +335,11 @@ export function TestRunner({
             )}
             <div className="rounded-xl border border-border bg-panel-2 px-4 py-3">
               <p className="mb-1 text-xs font-semibold tracking-wide text-muted uppercase">Vzorová odpověď</p>
-              <p className="text-sm whitespace-pre-line">
-                {q.reference ?? "K téhle otázce zatím nemáš vzorovou odpověď – ohodnoť se podle svých materiálů."}
-              </p>
+              {q.reference ? (
+                <RichMarkdown text={q.reference} compact className="max-h-[60vh] overflow-y-auto" />
+              ) : (
+                <p className="text-sm text-muted">K téhle otázce zatím nemáš vzorovou odpověď – ohodnoť se podle svých materiálů.</p>
+              )}
             </div>
             <div>
               <p className="mb-2 text-sm text-muted">{aiGrade ? "Nebo ohodnoť sám/sama:" : "Kolik z toho jsi věděl/a?"}</p>
