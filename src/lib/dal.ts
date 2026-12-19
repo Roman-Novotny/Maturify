@@ -6,12 +6,17 @@ import { getTodaySpend } from "@/lib/ai/usage";
 import { createClient } from "@/lib/supabase/server";
 import type { SubjectId } from "@/lib/database.types";
 
-/** Ověřený uživatel pro aktuální request (jinak přesměrování na login). */
+/**
+ * Ověřený uživatel pro aktuální request (jinak přesměrování na login).
+ * getClaims() ověří podpis tokenu lokálně (bez dalšího dotazu na Supabase Auth při každém kliknutí);
+ * u starších projektů se symetrickým klíčem sám spadne zpět na ověření přes server.
+ */
 export const requireUser = cache(async () => {
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) redirect("/login");
-  return { supabase, user: data.user };
+  const { data, error } = await supabase.auth.getClaims();
+  const id = data?.claims?.sub;
+  if (error || !id) redirect("/login");
+  return { supabase, user: { id } };
 });
 
 export const getProfile = cache(async () => {
