@@ -90,10 +90,10 @@ export default async function DashboardPage() {
       </header>
 
       {/* Odpočty + celková připravenost */}
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 min-[560px]:grid-cols-2 min-[1160px]:grid-cols-3">
         <Countdown label="Písemná část" exam={written} />
         <Countdown label="Ústní část" exam={oral} />
-        <Card className="flex items-center gap-5">
+        <Card className="flex items-center gap-5 min-[560px]:max-[1160px]:col-span-2">
           <ProgressRing value={overall} size={92} stroke={9}>
             <span className="text-xl font-semibold">{Math.round(overall * 100)}%</span>
           </ProgressRing>
