@@ -5,6 +5,8 @@ import { Badge, Button, Card, CardTitle, EmptyState, Input, Label, PageHeader, S
 import { getAiStatus, getAiUsageSummary, getExamDates, getProfile, getSubjects } from "@/lib/dal";
 import { daysUntil, formatDate } from "@/lib/utils";
 import { addExam, deleteExam, saveProfile } from "../actions";
+import { getSkin } from "@/lib/skin-server";
+import { SkinPicker } from "./skin-picker";
 import { MotionToggle } from "./motion-toggle";
 import { ThemeSelect } from "./theme-select";
 
@@ -21,18 +23,24 @@ const FEATURE_LABEL: Record<string, string> = {
 };
 
 export default async function SettingsPage() {
-  const [profile, subjects, exams, ai, usage] = await Promise.all([
+  const [profile, subjects, exams, ai, usage, skin] = await Promise.all([
     getProfile(),
     getSubjects(),
     getExamDates(),
     getAiStatus(),
     getAiUsageSummary(30),
+    getSkin(),
   ]);
   const subjectById = new Map(subjects.map((s) => [s.id, s]));
 
   return (
     <div className="animate-in">
       <PageHeader title="Nastavení" />
+      <Card className="mb-6">
+        <CardTitle>Vzhled appky</CardTitle>
+        <SkinPicker current={skin} />
+        <p className="mt-3 text-sm text-muted">Platí pro tohle zařízení. Světlý a tmavý režim fungují u obou.</p>
+      </Card>
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardTitle>Profil a učení</CardTitle>
@@ -63,7 +71,7 @@ export default async function SettingsPage() {
               <p className="mt-1 text-xs text-muted">Podle toho se skládá denní plán a náhled v kalendáři. 0 = volný den.</p>
             </fieldset>
             <div>
-              <Label htmlFor="theme">Vzhled</Label>
+              <Label htmlFor="theme">Světlý nebo tmavý režim</Label>
               <ThemeSelect defaultValue={profile?.theme ?? "dark"} />
             </div>
             <MotionToggle />

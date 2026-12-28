@@ -97,6 +97,11 @@ Gumová tlačítka a kapky řeší na jednom místě `components/juice.tsx`, tek
 Mapa znalostí (`/map`), časová osa (`/books/osa`), síťová schémata (`/lab`), police v Knížkách, křivka zapomínání v Opakování
 a na přehledu denní nádoba, plamínek a cesta k maturitě. Výpočty jsou v `lib/visuals.ts` (s testy).
 
+## Dva vzhledy
+
+V Nastavení se přepíná „Původní“ a „Karty“ (`lib/skin.ts`, cookie `maturify-skin`). Karty mají vlastní rám (`components/pop/`),
+barvy a písma pod `[data-skin="karty"]` v `globals.css`; ostatní stránky jsou společné. Oba umí světlý i tmavý režim.
+
 ## Nasazení (Vercel, zdarma)
 
 ```bash

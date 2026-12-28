@@ -9,7 +9,7 @@ import { BOOK_STATUS } from "@/lib/books";
 import { cn, pct } from "@/lib/utils";
 import type { BookItem } from "./book-list";
 
-const COLOR = { próza: "var(--secondary)", poezie: "var(--primary)", drama: "var(--subject-en)" };
+const COLOR = { próza: "var(--secondary)", poezie: "var(--spine-poetry, var(--primary))", drama: "var(--subject-en)" };
 
 /** Knihovna: přečtené hřbety svítí, z rozečtených kouká záložka v místě, kde jsi skončil. */
 export function Shelf({ books, status, periods }: { books: BookItem[]; status: Record<string, number>; periods: { id: BookPeriod; label: string }[] }) {

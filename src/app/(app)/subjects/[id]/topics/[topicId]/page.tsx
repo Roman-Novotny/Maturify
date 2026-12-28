@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -64,7 +65,7 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/su
         <ChevronLeft size={16} /> {subject.name}
       </Link>
 
-      <header className="flex flex-wrap items-start gap-5">
+      <header className="subject-hero flex flex-wrap items-start gap-5" style={{ "--c": subject.color } as CSSProperties}>
         <div className="min-w-0 flex-1">
           <div className="mb-2 flex flex-wrap gap-2">
             <Badge color={subject.color}>{subject.short}</Badge>

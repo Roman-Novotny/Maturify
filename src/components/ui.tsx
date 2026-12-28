@@ -2,13 +2,13 @@ import type { ButtonHTMLAttributes, CSSProperties, HTMLAttributes, InputHTMLAttr
 import { cn, pct } from "@/lib/utils";
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-2xl border border-border bg-panel p-5 shadow-sm", className)} {...props} />;
+  return <div className={cn("card rounded-2xl border border-border bg-panel p-5 shadow-sm", className)} {...props} />;
 }
 
 export function CardTitle({ children, action, icon }: { children: ReactNode; action?: ReactNode; icon?: ReactNode }) {
   return (
     <div className="mb-4 flex items-center justify-between gap-3">
-      <h2 className="flex items-center gap-2 text-sm font-semibold tracking-wide text-muted uppercase">
+      <h2 className="card-title flex items-center gap-2 text-sm font-semibold tracking-wide text-muted uppercase">
         {icon}
         {children}
       </h2>
@@ -24,7 +24,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 export function buttonClass({ variant = "primary", size = "md" }: Pick<ButtonProps, "variant" | "size"> = {}) {
   return cn(
-    "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50",
+    "btn inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50",
     size === "sm" ? "h-8 px-3 text-sm" : "h-10 px-4 text-sm",
     variant === "primary" && "bg-primary text-primary-fg hover:brightness-110",
     variant === "secondary" && "border border-border bg-panel-2 text-text hover:border-primary/60",
@@ -122,7 +122,7 @@ export function Badge({ children, color }: { children: ReactNode; color?: string
 export function SubjectIcon({ short, color, size = 40 }: { short: string; color: string; size?: number }) {
   return (
     <span
-      className="inline-grid shrink-0 place-items-center rounded-xl border-2 font-bold text-text"
+      className="subject-icon inline-grid shrink-0 place-items-center rounded-xl border-2 font-bold text-text"
       style={{ width: size, height: size, fontSize: size * 0.36, background: `color-mix(in srgb, ${color} 18%, transparent)`, borderColor: color }}
     >
       {short}

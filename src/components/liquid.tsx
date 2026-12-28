@@ -37,6 +37,9 @@ export function LiquidLoader() {
   const kind = LOADERS[usePathname().split("/")[1]] ?? "drops";
   return (
     <div className="grid min-h-[55dvh] place-items-center" role="status" aria-label="Načítám">
+      <div className="loader-cards" aria-hidden>
+        <i /><i /><i />
+      </div>
       <div className="loader-in grid place-items-center gap-5">
         {kind === "wave" && <LiquidCircle value={0.55} size={96} />}
         {kind === "drops" && (

@@ -3,6 +3,8 @@ import { Inter } from "next/font/google";
 import Script from "next/script";
 import { Juice } from "@/components/juice";
 import { ServiceWorkerRegister } from "@/components/pwa";
+import "@fontsource-variable/gabarito";
+import "@fontsource-variable/hanken-grotesk";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 
@@ -21,7 +23,7 @@ export const viewport: Viewport = {
 };
 
 // Nastaví téma před vykreslením, aby neproblikl špatný režim.
-const themeScript = `try{var t=localStorage.getItem('maturify-theme')||'dark';if(t==='system')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t;document.documentElement.dataset.motion=localStorage.getItem('maturify-motion')||'full'}catch(e){}`;
+const themeScript = `try{var t=localStorage.getItem('maturify-theme')||'dark';if(t==='system')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t;document.documentElement.dataset.motion=localStorage.getItem('maturify-motion')||'full';if(/maturify-skin=karty/.test(document.cookie))document.documentElement.dataset.skin='karty'}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

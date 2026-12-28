@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -35,7 +36,7 @@ export default async function SubjectPage({ params, searchParams }: PageProps<"/
         <ChevronLeft size={16} /> Předměty
       </Link>
 
-      <header className="flex flex-wrap items-center gap-5">
+      <header className="subject-hero flex flex-wrap items-center gap-5" style={{ "--c": subject.color } as CSSProperties}>
         <SubjectIcon short={subject.short} color={subject.color} size={56} />
         <div className="flex-1">
           <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">{subject.name}</h1>

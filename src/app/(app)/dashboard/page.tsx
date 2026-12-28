@@ -19,6 +19,8 @@ import {
   requireUser,
 } from "@/lib/dal";
 import { DailyVessel, ExamRoad, StreakFlame } from "@/components/visuals/dashboard";
+import { PopHome } from "@/components/pop/home";
+import { getSkin } from "@/lib/skin-server";
 import { ensureTodayPlan, recordReadinessSnapshot } from "@/lib/plan-service";
 import { getBook } from "@/content/books";
 import { currentStreak, dailyMinutes } from "@/lib/stats";
@@ -75,6 +77,37 @@ export default async function DashboardPage() {
   const plannedMinutes = tasks.reduce((a, t) => a + t.minutes, 0);
   const firstName = profile?.display_name?.split(" ")[0] ?? "";
   const top = weakest[0];
+
+  if ((await getSkin()) === "karty") {
+    const exam = oral ?? written;
+    return (
+      <PopHome
+        name={firstName}
+        deckKey={tasks.map((t) => t.id).sort().join()}
+        tasks={tasks
+          .filter((t) => !t.done_at)
+          .map((t) => {
+            const subject = t.subject_id ? subjectById.get(t.subject_id) : undefined;
+            return {
+              id: t.id,
+              title: t.title.replace(/^(Nauč se|Opakuj|Zopakuj): /, "").replace(/^Procvičování: /, ""),
+              minutes: t.minutes,
+              subject: subject?.name ?? (t.kind === "review" ? "Opakování" : "Úkol"),
+              color: subject?.color ?? "var(--deck-other)",
+              href: t.topic_id && subject ? `/subjects/${subject.id}/topics/${t.topic_id}` : t.kind === "review" ? "/review" : "/focus",
+            };
+          })}
+        doneCount={tasks.filter((t) => t.done_at).length}
+        minutes={todayMinutes}
+        goal={minutesForDate(profile?.minutes_by_weekday ?? [], todayISO())}
+        streak={streak}
+        exam={exam ? { label: exam.label, days: daysUntil(exam.exam_at) } : null}
+        dueCards={dueCards}
+        book={openBook ? { slug: openBook.slug, title: getBook(openBook.slug)!.title, pos: openBook.pos } : null}
+        subjects={perSubject.map((s) => ({ id: s.subject.id, name: s.subject.name, color: s.subject.color, readiness: s.readiness, studied: s.studiedCount, total: s.topicCount }))}
+      />
+    );
+  }
 
   return (
     <div className="animate-in space-y-6">

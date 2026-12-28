@@ -69,6 +69,8 @@ export function Juice() {
       if (getComputedStyle(el).display === "inline") return;
       wobble(el);
       // Klávesnice nemá souřadnice – kapky vyletí ze středu.
+      // Vzhled Karty má jen gumový stisk, bez kapek.
+      if (document.documentElement.dataset.skin === "karty") return;
       const r = el.getBoundingClientRect();
       const keyboard = e.detail === 0;
       splash(

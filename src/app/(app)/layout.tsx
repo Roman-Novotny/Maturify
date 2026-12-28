@@ -1,15 +1,39 @@
 import Link from "next/link";
 import { BarChart3, LogOut, Settings } from "lucide-react";
 import { BottomNav, SidebarNav } from "@/components/nav";
+import { Dock } from "@/components/pop/dock";
 import { OfflineSync } from "@/components/offline-sync";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button, buttonClass } from "@/components/ui";
 import { countDueFlashcards, getProfile } from "@/lib/dal";
+import { getSkin } from "@/lib/skin-server";
 import { signOut } from "../(auth)/actions";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
-  const [profile, dueCount] = await Promise.all([getProfile(), countDueFlashcards()]);
+  const [profile, dueCount, skin] = await Promise.all([getProfile(), countDueFlashcards(), getSkin()]);
   const name = profile?.display_name ?? "Student";
+
+  if (skin === "karty")
+    return (
+      <div className="min-h-dvh">
+        <main className="pop-main">{children}</main>
+        <Dock
+          dueCount={dueCount}
+          extra={
+            <>
+              <p className="min-w-0 truncate px-1 text-sm text-muted">{name}</p>
+              <div className="flex">
+                <ThemeToggle />
+                <form action={signOut}>
+                  <Button type="submit" variant="ghost" size="sm"><LogOut size={16} /> Odhlásit se</Button>
+                </form>
+              </div>
+            </>
+          }
+        />
+        <OfflineSync />
+      </div>
+    );
 
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[240px_1fr]">
