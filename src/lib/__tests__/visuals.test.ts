@@ -46,6 +46,14 @@ describe("vizuály", () => {
     expect(labFor("PSS 10. SLAAC, DHCPv6 – přidělování adres uzlům, popis činnosti")).toBeNull();
     expect(labFor("Procvičování: IPv4 adresace a podsítě")).toBe("podsite");
     expect(labFor("PSS 11. Router – popis funkce")).toBe("paket");
+    expect(labFor("PSS 2. Referenční model ISO/OSI vs. TCP/IP – popis")).toBe("osi");
+    expect(labFor("PSS 4. Adresace v sítích – MAC, IP, DNS; techniky")).toBe("dns");
+    expect(labFor("PSS 18. Bezpečnost a rychlost dat – RAID, SAN, NAS")).toBe("raid");
+    expect(labFor("PSS 21. VLAN – popis, routování mezi VLAN – řešení")).toBe("vlan");
+    expect(labFor("PSS 23. Konfigurace zabezpečení switche – zmírnění útoků na VLAN, ARP, DHCP, STP")).toBeNull();
+    expect(labFor("SPI 13. Základy počítačů, von Neumanova a Harvardská teorie, číselné soustavy")).toBe("soustavy");
+    expect(labFor("SPI 12. Regulace a stabilita")).toBe("regulace");
+    expect(labFor("AVT praktická – Regulátor napětí")).toBeNull();
     expect(labFor("Planimetrie")).toBeNull();
   });
 });

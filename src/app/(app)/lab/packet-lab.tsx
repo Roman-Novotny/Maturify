@@ -1,39 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import { Button, Card } from "@/components/ui";
+import { Card } from "@/components/ui";
 import { cn } from "@/lib/utils";
-
-function useSteps(count: number) {
-  const [step, setStep] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  useEffect(() => {
-    if (!playing) return;
-    const t = setTimeout(() => (step + 1 < count ? setStep(step + 1) : setPlaying(false)), 4200);
-    return () => clearTimeout(t);
-  }, [playing, step, count]);
-  const go = (n: number) => {
-    setPlaying(false);
-    setStep(Math.max(0, Math.min(count - 1, n)));
-  };
-  const toggle = () => {
-    if (!playing && step === count - 1) setStep(0);
-    setPlaying(!playing);
-  };
-  return { step, playing, go, toggle, count };
-}
-
-function Controls({ s }: { s: ReturnType<typeof useSteps> }) {
-  return (
-    <div className="mt-4 flex items-center justify-between gap-2">
-      <Button variant="secondary" disabled={s.step === 0} onClick={() => s.go(s.step - 1)} aria-label="Předchozí krok"><ChevronLeft size={16} /></Button>
-      <Button onClick={s.toggle}>{s.playing ? <Pause size={16} /> : <Play size={16} />} {s.playing ? "Pauza" : "Přehrát"}</Button>
-      <span className="text-sm text-muted tabular-nums">{s.step + 1} / {s.count}</span>
-      <Button variant="secondary" disabled={s.step === s.count - 1} onClick={() => s.go(s.step + 1)} aria-label="Další krok"><ChevronRight size={16} /></Button>
-    </div>
-  );
-}
+import { Controls, StepText, useSteps } from "./steps";
 
 // ---------------------------------------------------------------------------
 const NODES = [
@@ -83,10 +52,7 @@ export function PacketLab() {
             <path d="M-13 -7 L0 3 L13 -7" fill="none" stroke="var(--bg)" strokeWidth="1.6" />
           </g>
         </svg>
-        <div key={s.step} className="flip-in min-h-36 sm:min-h-28" aria-live="polite">
-          <h2 className="font-semibold">{p.title}</h2>
-          <p className="mt-1 text-sm leading-relaxed">{p.text}</p>
-        </div>
+        <StepText step={s.step} title={p.title} text={p.text} />
         <Controls s={s} />
       </Card>
       <Card>
@@ -108,47 +74,3 @@ export function PacketLab() {
   );
 }
 
-// ---------------------------------------------------------------------------
-const DHCP = [
-  { right: true, name: "DISCOVER", addr: "0.0.0.0 → 255.255.255.255", text: "Klient ještě nemá IP, tak se broadcastem ptá: je tu nějaký DHCP server? Klient používá UDP port 68, server 67." },
-  { right: false, name: "OFFER", addr: "192.168.1.1 nabízí 192.168.1.50", text: "Server vybere volnou adresu z rozsahu (poolu) a nabídne ji i s maskou, bránou, DNS a dobou zapůjčení. Serverů může odpovědět víc." },
-  { right: true, name: "REQUEST", addr: "0.0.0.0 → 255.255.255.255", text: "Klient si jednu nabídku vybere a zase broadcastem oznámí, kterou chce. Ostatní servery tak poznají, že jejich nabídka propadla." },
-  { right: false, name: "ACK", addr: "192.168.1.50 zapůjčeno", text: "Server zapůjčení potvrdí a klient začne adresu používat. Kdyby už nebyla volná, server pošle NAK a začíná se znovu." },
-  { right: true, name: "Obnovení", addr: "po 50 % doby zapůjčení", text: "V polovině doby (T1) klient požádá svůj server o prodloužení. Když se neozve, zkusí v 87,5 % (T2) broadcastem kterýkoli server. Po vypršení o adresu přijde." },
-];
-
-export function DhcpLab() {
-  const s = useSteps(DHCP.length);
-  const d = DHCP[s.step];
-  return (
-    <Card className="mx-auto max-w-2xl">
-      <svg viewBox="0 0 340 232" className="w-full" role="img" aria-label={`Výměna zpráv DHCP, krok ${d.name}`}>
-        {[["Klient", 34], ["DHCP server", 306]].map(([n, x]) => (
-          <g key={n}>
-            <text x={x} y="14" textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--text)">{n}</text>
-            <path d={`M${x} 22 V228`} stroke="var(--border)" strokeWidth="2" strokeDasharray="4 5" />
-          </g>
-        ))}
-        {DHCP.slice(0, s.step + 1).map((m, i) => {
-          const y = 56 + i * 40;
-          const [a, b] = m.right ? [40, 296] : [300, 44];
-          const on = i === s.step;
-          return (
-            <g key={m.name} opacity={on ? 1 : 0.5}>
-              <text x="170" y={y - 16} textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">{m.name}</text>
-              <text x="170" y={y - 4.5} textAnchor="middle" fontSize="10" fill="var(--muted)">{m.addr}</text>
-              <path d={`M${a} ${y} H${b}`} stroke={m.right ? "var(--primary)" : "var(--success)"} strokeWidth="2.5" pathLength={1} className={on ? "draw" : undefined} />
-              <path d={m.right ? `M${b} ${y - 5} L${b + 9} ${y} L${b} ${y + 5} Z` : `M${b} ${y - 5} L${b - 9} ${y} L${b} ${y + 5} Z`} fill={m.right ? "var(--primary)" : "var(--success)"} />
-            </g>
-          );
-        })}
-      </svg>
-      <div key={s.step} className="flip-in mt-2 min-h-32 sm:min-h-24" aria-live="polite">
-        <h2 className="font-semibold">{d.name}</h2>
-        <p className="mt-1 text-sm leading-relaxed">{d.text}</p>
-      </div>
-      <p className="text-sm text-muted">Pomůcka: <strong className="text-text">DORA</strong> = Discover, Offer, Request, Ack.</p>
-      <Controls s={s} />
-    </Card>
-  );
-}

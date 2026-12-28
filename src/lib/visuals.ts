@@ -63,12 +63,28 @@ export function subnetOf(ip: number, prefix: number) {
 }
 
 // ---------------------------------------------------------------------------
-export type LabId = "paket" | "dhcp" | "podsite";
+export type LabId =
+  | "osi" | "paket" | "tcp" | "dns" | "dhcp" | "podsite" | "vlan" | "stp"
+  | "raid" | "pipeline" | "soustavy" | "hradla" | "regulace";
+
+// Od nejkonkrétnějšího; první shoda vyhrává.
+const LAB_TOPICS: [RegExp, LabId][] = [
+  [/podsít/i, "podsite"],
+  [/DHCP(v4| -)/, "dhcp"],
+  [/Referenční model|Model OSI/i, "osi"],
+  [/Spanning Tree/i, "stp"],
+  [/VLAN –|VLAN a STP|VLANy/, "vlan"],
+  [/\bDNS\b/, "dns"],
+  [/\bRAID\b/, "raid"],
+  [/Porty a síťové služby/i, "tcp"],
+  [/číselné soustavy/i, "soustavy"],
+  [/pipelining|činnost procesoru/i, "pipeline"],
+  [/Číslicová technika|Logické obvody|Minimalizace funkcí/i, "hradla"],
+  [/\bRegulace\b/i, "regulace"],
+  [/^PSS \d+\. (Router|Switch|Aktivní prvky)|Směrování/i, "paket"],
+];
 
 /** Které schéma patří k tématu (podle názvu). */
 export function labFor(title: string): LabId | null {
-  if (/podsít/i.test(title)) return "podsite";
-  if (/DHCP(v4| -)/.test(title)) return "dhcp";
-  if (/^PSS \d+\. (Router|Switch|Aktivní prvky|Referenční model)|Směrování|Switching/i.test(title)) return "paket";
-  return null;
+  return LAB_TOPICS.find(([re]) => re.test(title))?.[1] ?? null;
 }
