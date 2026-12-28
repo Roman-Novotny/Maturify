@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, CalendarClock, CheckCircle2, Circle, Layers, Lightbulb, ListChecks, Target, TrendingUp } from "lucide-react";
+import { AlertTriangle, ArrowRight, BookOpen, Flame, Waves, CalendarClock, CheckCircle2, Circle, Layers, Lightbulb, ListChecks, Target, TrendingUp } from "lucide-react";
 import { Badge, buttonClass, Card, CardTitle, EmptyState, ProgressBar, ProgressRing, ScoreText, SubjectIcon } from "@/components/ui";
 import {
   countDueFlashcards,
+  getBookStates,
   getExamDates,
+  getFlashcardReviews,
   getProfile,
   getProgress,
   getRecentAttempts,
+  getStudySessions,
   getSubjects,
   getTasksForDate,
   getTestRuns,
@@ -15,11 +18,16 @@ import {
   requireUser,
 } from "@/lib/dal";
 import { ensureTodayPlan, recordReadinessSnapshot } from "@/lib/plan-service";
-import { computeReadiness, minutesForDate, rankTopics } from "@/lib/planner";
+import { getBook } from "@/content/books";
+import { currentStreak, dailyMinutes } from "@/lib/stats";
+import { addDays, computeReadiness, minutesForDate, rankTopics } from "@/lib/planner";
 import { daysUntil, formatDate, pct, plural, todayISO } from "@/lib/utils";
 import { generateTodayPlan, toggleTask } from "../actions";
 
 export const metadata: Metadata = { title: "Přehled" };
+
+/** Jak daleko zpátky se počítá řada dní. */
+const STREAK_DAYS = 120;
 
 export default async function DashboardPage() {
   const { supabase } = await requireUser();
@@ -30,7 +38,8 @@ export default async function DashboardPage() {
     recordReadinessSnapshot(supabase, base[0], topicsForPlan, base[1]),
   ]);
 
-  const [profile, subjects, topics, progress, exams, tasks, attempts, runs, dueCards] = await Promise.all([
+  const since = `${addDays(todayISO(), -STREAK_DAYS)}T00:00:00Z`;
+  const [profile, subjects, topics, progress, exams, tasks, attempts, runs, dueCards, books, sessions, reviews] = await Promise.all([
     getProfile(),
     getSubjects(),
     getTopics(),
@@ -40,7 +49,14 @@ export default async function DashboardPage() {
     getRecentAttempts(6),
     getTestRuns({ limit: 6 }),
     countDueFlashcards(),
+    getBookStates(),
+    getStudySessions(since),
+    getFlashcardReviews(since),
   ]);
+  const streak = currentStreak(dailyMinutes(sessions, reviews, todayISO(), STREAK_DAYS));
+  const openBook = books
+    .filter((b) => b.read_at && b.pos > 0 && b.pos < 1 && getBook(b.slug))
+    .sort((a, b) => b.read_at!.localeCompare(a.read_at!))[0];
 
   const subjectById = new Map(subjects.map((s) => [s.id, s]));
   const topicById = new Map(topics.map((t) => [t.id, t]));
@@ -56,9 +72,21 @@ export default async function DashboardPage() {
 
   return (
     <div className="animate-in space-y-6">
-      <header>
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
         <p className="text-sm text-muted">{formatDate(new Date().toISOString())}</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight md:text-3xl">Ahoj{firstName && `, ${firstName}`} 👋</h1>
+        </div>
+        <div className="flex items-center gap-2">
+          {streak > 0 && (
+            <Link href="/stats" className={buttonClass({ variant: "secondary" })}>
+              <Flame size={16} className="flame text-warning" /> {streak} {plural(streak, ["den", "dny", "dní"])} v řadě
+            </Link>
+          )}
+          <Link href="/focus" className={buttonClass()}>
+            <Waves size={16} /> Soustředění
+          </Link>
+        </div>
       </header>
 
       {/* Odpočty + celková připravenost */}
@@ -90,6 +118,22 @@ export default async function DashboardPage() {
           </p>
           <Link href="/review" className={buttonClass({ size: "sm" })}>
             Opakovat
+          </Link>
+        </Card>
+      )}
+
+      {openBook && (
+        <Card className="flex flex-wrap items-center gap-4">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary/15 text-secondary">
+            <BookOpen size={20} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-medium">{getBook(openBook.slug)!.title}</p>
+            <p className="mb-2 truncate text-sm text-muted">{[openBook.section, pct(openBook.pos)].filter(Boolean).join(" · ")}</p>
+            <ProgressBar value={openBook.pos} color="var(--secondary)" />
+          </div>
+          <Link href={`/books/${openBook.slug}/read`} className={buttonClass({ size: "sm" })}>
+            Číst dál
           </Link>
         </Card>
       )}
@@ -137,6 +181,7 @@ export default async function DashboardPage() {
                       <input type="hidden" name="done" value={String(!t.done_at)} />
                       <button
                         type="submit"
+                        data-splash={t.done_at ? undefined : ""}
                         aria-label={t.done_at ? "Označit jako nehotové" : "Označit jako hotové"}
                         className="text-muted hover:text-success"
                       >

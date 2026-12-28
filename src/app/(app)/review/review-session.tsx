@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { Badge, Button, buttonClass, Card, ProgressBar } from "@/components/ui";
+import { LiquidCircle } from "@/components/liquid";
 import type { Flashcard } from "@/lib/database.types";
 import { previewInterval, RATING_LABELS, type Rating } from "@/lib/srs";
 import { cn, plural } from "@/lib/utils";
@@ -66,7 +67,7 @@ export function ReviewSession({ items }: { items: Item[] }) {
   if (!current) {
     return (
       <Card className="text-center">
-        <p className="text-4xl">🎉</p>
+        <div className="mx-auto w-fit"><LiquidCircle value={0.9} size={96} color="var(--success)" /></div>
         <h2 className="mt-3 text-lg font-semibold">Sezení dokončeno</h2>
         <p className="mt-1 text-sm text-muted">Zopakoval/a jsi {done} {plural(done, ["kartičku", "kartičky", "kartiček"])}. Další přijdou, až budou potřeba.</p>
         <Link href="/dashboard" className={cn(buttonClass({ variant: "secondary" }), "mt-5")}>
@@ -87,10 +88,11 @@ export function ReviewSession({ items }: { items: Item[] }) {
       </div>
 
       <button
+        key={`${current.card.id}-${done}`}
         type="button"
         onClick={() => setFlipped(true)}
         disabled={flipped}
-        className="block w-full text-left"
+        className="pop-in block w-full text-left"
         aria-label={flipped ? undefined : "Otočit kartičku"}
       >
         <Card className={cn("min-h-64 transition-colors", !flipped && "hover:border-primary/50")}>
@@ -100,7 +102,7 @@ export function ReviewSession({ items }: { items: Item[] }) {
           </div>
           <p className="text-xl font-medium whitespace-pre-line">{current.card.front}</p>
           {flipped ? (
-            <div className="animate-in mt-6 border-t border-border pt-6 text-lg whitespace-pre-line text-muted">{current.card.back}</div>
+            <div className="flip-in mt-6 border-t border-border pt-6 text-lg whitespace-pre-line text-muted">{current.card.back}</div>
           ) : (
             <p className="mt-10 text-center text-sm text-muted">Klikni nebo zmáčkni mezerník pro otočení</p>
           )}

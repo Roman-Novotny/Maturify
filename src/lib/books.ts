@@ -42,3 +42,31 @@ export function speakerOf(text: string) {
   if (!name) return null;
   return name.replace(/[^A-ZÁ-Ž]/g, "").length >= 2 || text[name.length] === ":" ? name : null;
 }
+
+/** Jedna stránka se počítá nejvýš 3 minuty – kdo odejde od mobilu, tomu čas neběží. */
+const MAX_PAGE_MS = 3 * 60_000;
+
+/** Stopky čtení: čas mezi otočením stránek, zaokrouhlený na celé minuty (zbytek se přenáší dál). */
+export function createReadingClock(start: number) {
+  let last = start;
+  let ms = 0;
+  const turn = (now: number) => {
+    ms += Math.max(0, Math.min(MAX_PAGE_MS, now - last));
+    last = now;
+  };
+  return {
+    turn,
+    resume: (now: number) => {
+      last = now;
+    },
+    take: (now: number) => {
+      turn(now);
+      const minutes = Math.floor(ms / 60_000);
+      ms -= minutes * 60_000;
+      return minutes;
+    },
+    giveBack: (minutes: number) => {
+      ms += minutes * 60_000;
+    },
+  };
+}

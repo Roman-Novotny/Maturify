@@ -87,6 +87,11 @@ ale nebude jediným zdrojem pravdy.
 jsou v `public/texts/`. Chráněná díla v repu nejsou: PDF si uživatel nahraje sám, převede se v prohlížeči a uloží
 do jeho soukromé složky ve Storage (`materials/<user_id>/books/`). Stavy, pozice a záložky: tabulka `book_states` (migrace `0008`).
 
+## Animace
+
+Gumová tlačítka a kapky řeší na jednom místě `components/juice.tsx`, tekuté prvky `components/liquid.tsx`, zbytek je v
+`globals.css`. Vypínají se v Nastavení (`data-motion="calm"`) a samy při systémovém omezení pohybu.
+
 ## Nasazení (Vercel, zdarma)
 
 ```bash

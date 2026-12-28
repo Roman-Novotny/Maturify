@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, CSSProperties, HTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 import { cn, pct } from "@/lib/utils";
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
@@ -67,7 +67,7 @@ export function ProgressBar({ value, color = "var(--primary)" }: { value: number
   const v = Math.max(0, Math.min(1, value));
   return (
     <div className="h-2 w-full overflow-hidden rounded-full bg-panel-2" role="progressbar" aria-valuenow={Math.round(v * 100)} aria-valuemin={0} aria-valuemax={100}>
-      <div className="h-full rounded-full transition-[width] duration-700" style={{ width: `${v * 100}%`, background: color }} />
+      <div className="liquid-bar h-full rounded-full transition-[width] duration-700" style={{ width: `${v * 100}%`, background: color }} />
     </div>
   );
 }
@@ -96,7 +96,8 @@ export function ProgressRing({ value, size = 120, stroke = 10, color = "var(--pr
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - v)}
-          className="transition-[stroke-dashoffset] duration-700"
+          className="ring-in transition-[stroke-dashoffset] duration-700"
+          style={{ "--c": c } as CSSProperties}
         />
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center">{children}</div>

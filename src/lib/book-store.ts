@@ -99,6 +99,14 @@ export function useBookState(userId: string, slug: string, initial: BookFields) 
   return { state, update, flush, offline };
 }
 
+/** Přečtené minuty do odučeného času (čeština). */
+export async function logReading(title: string, minutes: number) {
+  const { error } = await createClient()
+    .from("study_sessions")
+    .insert({ subject_id: "cj", minutes, source: "timer", note: `Čtení: ${title}` });
+  return !error;
+}
+
 // ---------------------------------------------------------------------------
 // Vlastní PDF: převedený text v soukromé složce uživatele (bucket materials).
 const ownPath = (userId: string, slug: string) => `${userId}/books/${slug}.txt`;

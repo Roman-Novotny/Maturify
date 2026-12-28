@@ -28,15 +28,15 @@ export function BookQuiz({ questions }: { questions: Book["quiz"] }) {
       <div className="space-y-2">
         {q.options.map((o, n) => (
           <button
-            key={o}
+            key={`${i}-${o}`}
             type="button"
             disabled={picked !== null}
             onClick={() => { setPicked(n); if (n === q.correctIndex) setScore((s) => s + 1); }}
             className={cn(
               "block w-full rounded-xl border px-4 py-3 text-left text-sm transition-colors",
               picked === null && "border-border hover:border-primary/60",
-              picked !== null && n === q.correctIndex && "border-success bg-success/10",
-              picked === n && n !== q.correctIndex && "border-danger bg-danger/10",
+              picked !== null && n === q.correctIndex && "quiz-right border-success bg-success/10",
+              picked === n && n !== q.correctIndex && "quiz-wrong border-danger bg-danger/10",
               picked !== null && picked !== n && n !== q.correctIndex && "border-border text-muted",
             )}
           >
@@ -69,7 +69,7 @@ export function BookCards({ cards }: { cards: Book["flashcards"] }) {
       >
         <span>
           <span className="block text-xl font-semibold">{cards[i].term}</span>
-          <span className="mt-3 block text-muted">{open ? cards[i].definition : "Klepni pro odpověď"}</span>
+          <span key={`${i}-${open}`} className={cn("mt-3 block text-muted", open && "flip-in")}>{open ? cards[i].definition : "Klepni pro odpověď"}</span>
         </span>
       </button>
       <div className="flex items-center justify-between">

@@ -4,8 +4,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, Highlighter, List, Settings2, Trash2, Upload, X } from "lucide-react";
 import type { BookState } from "@/lib/database.types";
-import { deleteOwnText, EMPTY_BOOK, loadOwnText, saveOwnText, useBookState, type BookText } from "@/lib/book-store";
-import { pageFromPos, posFromPage, speakerOf, splitMarks } from "@/lib/books";
+import { deleteOwnText, EMPTY_BOOK, loadOwnText, logReading, saveOwnText, useBookState, type BookText } from "@/lib/book-store";
+import { createReadingClock, pageFromPos, posFromPage, speakerOf, splitMarks } from "@/lib/books";
 import { cn } from "@/lib/utils";
 
 const THEMES = {
@@ -39,6 +39,25 @@ export function Reader({ userId, book, initial }: { userId: string; book: BookIn
   const viewRef = useRef<HTMLDivElement>(null);
   const colRef = useRef<HTMLDivElement>(null);
   const touchX = useRef<number | null>(null);
+
+  // Čas čtení do statistik: počítá se jen, když je stránka vidět a listuje se.
+  const clock = useRef<ReturnType<typeof createReadingClock> | null>(null);
+  useEffect(() => {
+    const c = (clock.current = createReadingClock(Date.now()));
+    const send = () => {
+      const minutes = c.take(Date.now());
+      if (minutes) void logReading(book.title, minutes).then((ok) => ok || c.giveBack(minutes)).catch(() => c.giveBack(minutes));
+    };
+    const onVis = () => {
+      if (document.visibilityState === "hidden") send();
+      else c.resume(Date.now());
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      send();
+    };
+  }, [book.title]);
 
   const available = book.hasText || Boolean(state.own_file);
   const page = pageFromPos(state.pos, pages);
@@ -126,6 +145,7 @@ export function Reader({ userId, book, initial }: { userId: string; book: BookIn
       const p = Math.max(0, Math.min(pages - 1, n));
       setSelection([]);
       if (p === page) return;
+      clock.current?.turn(Date.now());
       update({
         pos: posFromPage(p, pages),
         section: sectionAt(p),
@@ -336,6 +356,7 @@ export function Reader({ userId, book, initial }: { userId: string; book: BookIn
         {data && page === pages - 1 && pages > 1 && state.status < 2 && (
           <button
             type="button"
+            data-splash=""
             onClick={(e) => { e.stopPropagation(); update({ status: 2 }); }}
             className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-xl px-5 py-3 text-sm font-semibold whitespace-nowrap text-white shadow-lg"
             style={{ background: th.accent }}

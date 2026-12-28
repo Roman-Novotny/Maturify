@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { BOOKS, PERIODS } from "@/content/books";
-import { pageFromPos, posFromPage, speakerOf, splitMarks } from "@/lib/books";
+import { createReadingClock, pageFromPos, posFromPage, speakerOf, splitMarks } from "@/lib/books";
 
 describe("knížky", () => {
   it("seznam má 20 různých děl a splňuje počty podle období a druhu", () => {
@@ -33,5 +33,17 @@ describe("knížky", () => {
   it("pozná mluvčího v dramatu", () => {
     expect(speakerOf("LÍZAL. Dobré ráno.")).toBe("LÍZAL");
     expect(speakerOf("Dobré ráno vám přeju.")).toBeNull();
+  });
+
+  it("stopky čtení počítají listování, ne odložený mobil", () => {
+    const min = 60_000;
+    const c = createReadingClock(0);
+    c.turn(1.5 * min);
+    c.turn(61.5 * min); // hodina bez otočení = nejvýš 3 minuty
+    expect(c.take(61.5 * min)).toBe(4);
+    c.resume(100 * min);
+    expect(c.take(100.5 * min)).toBe(1); // 0,5 zbylo z minula
+    c.giveBack(1);
+    expect(c.take(100.5 * min)).toBe(1);
   });
 });

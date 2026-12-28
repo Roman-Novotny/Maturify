@@ -2,6 +2,7 @@
 
 import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
+import { motionOff } from "@/components/juice";
 import { Button } from "@/components/ui";
 
 type Theme = "dark" | "light";
@@ -28,9 +29,26 @@ export function ThemeToggle() {
       variant="ghost"
       size="sm"
       aria-label={`Přepnout na ${next === "light" ? "světlý" : "tmavý"} režim`}
-      onClick={() => {
-        applyTheme(next);
-        setTheme(next);
+      onClick={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        const swap = () => {
+          applyTheme(next);
+          setTheme(next);
+        };
+        if (!document.startViewTransition || motionOff()) return swap();
+        // Nový vzhled se rozlije z tlačítka přes celou obrazovku.
+        const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
+        document.documentElement.dataset.spill = "";
+        const vt = document.startViewTransition(swap);
+        vt.ready
+          .then(() =>
+            document.documentElement.animate(
+              { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${Math.hypot(innerWidth, innerHeight)}px at ${x}px ${y}px)`] },
+              { duration: 650, easing: "cubic-bezier(.5,0,.2,1)", pseudoElement: "::view-transition-new(root)" },
+            ),
+          )
+          .catch(() => {});
+        void vt.finished.finally(() => delete document.documentElement.dataset.spill);
       }}
     >
       {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}

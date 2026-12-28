@@ -5,6 +5,7 @@ import { Badge, Button, Card, CardTitle, EmptyState, Input, Label, PageHeader, S
 import { getAiStatus, getAiUsageSummary, getExamDates, getProfile, getSubjects } from "@/lib/dal";
 import { daysUntil, formatDate } from "@/lib/utils";
 import { addExam, deleteExam, saveProfile } from "../actions";
+import { MotionToggle } from "./motion-toggle";
 import { ThemeSelect } from "./theme-select";
 
 export const metadata: Metadata = { title: "Nastavení" };
@@ -65,6 +66,7 @@ export default async function SettingsPage() {
               <Label htmlFor="theme">Vzhled</Label>
               <ThemeSelect defaultValue={profile?.theme ?? "dark"} />
             </div>
+            <MotionToggle />
             <label className="flex items-center gap-3 text-sm">
               <input type="checkbox" name="ai_enabled" defaultChecked={profile?.ai_enabled ?? true} className="size-4 accent-[var(--primary)]" />
               Povolit AI funkce – appka funguje i bez nich

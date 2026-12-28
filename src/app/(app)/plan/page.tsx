@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, CheckCircle2, Circle, RefreshCw, Trash2 } from "lucide-react";
+import { CalendarDays, CheckCircle2, Circle, RefreshCw, Trash2, Waves } from "lucide-react";
 import { ActionForm } from "@/components/action-form";
 import { Badge, Button, buttonClass, Card, CardTitle, EmptyState, Input, PageHeader, ProgressBar, Select } from "@/components/ui";
 import { getExamDates, getProfile, getProgress, getSubjects, getTasksForDate, getTopics, requireUser } from "@/lib/dal";
@@ -44,7 +44,10 @@ export default async function PlanPage() {
         title="Dnešní plán"
         subtitle={`Dnes máš ${budget} min (podle dne v týdnu, změníš v Nastavení). Plán se každý den sestaví sám; nesplněné úkoly se nehromadí.`}
         action={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <Link href="/focus" className={buttonClass({ variant: "secondary" })}>
+              <Waves size={16} /> Soustředění
+            </Link>
             <Link href="/calendar" className={buttonClass({ variant: "ghost" })}>
               <CalendarDays size={16} /> Kalendář
             </Link>
@@ -76,6 +79,7 @@ export default async function PlanPage() {
                       <input type="hidden" name="done" value={String(!t.done_at)} />
                       <button
                         type="submit"
+                        data-splash={t.done_at ? undefined : ""}
                         aria-label={t.done_at ? "Označit jako nehotové" : "Označit jako hotové"}
                         className="text-muted hover:text-success"
                       >
