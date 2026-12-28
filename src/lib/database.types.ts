@@ -256,6 +256,24 @@ export type ReadinessSnapshot = {
   by_subject: Partial<Record<SubjectId, number>>;
 };
 
+export type Bookmark = { pos: number; section: string; text: string; at: number };
+export type BookMark = { p: string; text: string; note: string; at: number };
+
+/** Stav knížky: 0 nečteno, 1 čtu, 2 přečteno, 3 umím rozbor; pos = pozice ve čtečce 0–1. */
+export type BookState = {
+  user_id: string;
+  slug: string;
+  status: number;
+  pos: number;
+  section: string;
+  bookmarks: Bookmark[];
+  marks: BookMark[];
+  /** Název vlastního nahraného PDF (převedený text je v soukromém úložišti). */
+  own_file: string | null;
+  read_at: string | null;
+  updated_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -290,6 +308,7 @@ export type Database = {
       ai_messages: Table<AiMessage, "conversation_id" | "role" | "content">;
       ai_usage: Table<AiUsage, "feature" | "model">;
       flashcard_reviews: Table<FlashcardReview, "flashcard_id" | "rating">;
+      book_states: Table<BookState, "slug">;
       readiness_snapshots: Table<ReadinessSnapshot, "snap_date" | "overall">;
     };
     Views: { [_ in never]: never };

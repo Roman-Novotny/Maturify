@@ -73,3 +73,20 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .animate-in { animation: none; }
 }
+
+/* Čtečka knížek: text zalomený do sloupců, jeden sloupec = jedna stránka. */
+.reader-cols {
+  column-gap: 0;
+  column-fill: auto;
+  line-height: 1.65;
+  transition: transform 0.3s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+.reader-cols p { margin: 0 0 0.85em; white-space: pre-line; orphans: 2; widows: 2; overflow-wrap: break-word; }
+.reader-cols .reader-title { font-size: 1.7em; font-weight: 700; line-height: 1.2; margin-bottom: 0.3em; }
+.reader-cols h2 { font-size: 1.15em; font-weight: 700; margin: 1.6em 0 0.8em; break-after: avoid; }
+.reader-cols h3 { font-size: 0.9em; font-weight: 700; margin: 1.4em 0 0.6em; opacity: 0.75; break-after: avoid; }
+.reader-cols mark { background: var(--mark); color: inherit; border-radius: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reader-cols { transition: none; }
+}

@@ -395,3 +395,20 @@ export async function getFinishedTestRunsSince(sinceISO: string) {
   if (error) throw error;
   return data;
 }
+
+// ---------------------------------------------------------------------------
+// Knížky
+// ---------------------------------------------------------------------------
+export async function getBookStates() {
+  const { supabase } = await requireUser();
+  const { data, error } = await supabase.from("book_states").select("*");
+  if (error) throw error;
+  return data;
+}
+
+export async function getBookState(slug: string) {
+  const { supabase, user } = await requireUser();
+  const { data, error } = await supabase.from("book_states").select("*").eq("slug", slug).maybeSingle();
+  if (error) throw error;
+  return { userId: user.id, state: data };
+}

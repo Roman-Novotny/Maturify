@@ -57,7 +57,7 @@ src/
   app/
     (auth)/        přihlášení, registrace, auth server actions
     (app)/         přihlášená část: dashboard, subjects (+ topics/[topicId]), review, test/[runId],
-                   plan, calendar, stats, tutor, settings; actions.ts (témata, plán, nastavení), study-actions.ts (Fáze 2),
+                   books (knížky k ústní zkoušce + čtečka), plan, calendar, stats, tutor, settings; actions.ts (témata, plán, nastavení), study-actions.ts (Fáze 2),
                    ai-actions.ts (Fáze 3)
     api/tutor      streamovaný chat s tutorem (NDJSON)
     auth/callback  potvrzení e-mailu (PKCE)
@@ -79,6 +79,13 @@ supabase/migrations/
 
 Všechny maturitní otázky a požadavky jsou editovatelné podle materiálů od učitelů – AI bude pomáhat,
 ale nebude jediným zdrojem pravdy.
+
+## Knížky
+
+`/books` – 20 děl k ústní zkoušce: stav čtení, rozbor, kvíz, kartičky a čtečka. Data generuje
+`node scripts/books/build.mjs <cesta k repu Knihy-maturita>` do `src/content/books/books.json`; texty volných děl
+jsou v `public/texts/`. Chráněná díla v repu nejsou: PDF si uživatel nahraje sám, převede se v prohlížeči a uloží
+do jeho soukromé složky ve Storage (`materials/<user_id>/books/`). Stavy, pozice a záložky: tabulka `book_states` (migrace `0008`).
 
 ## Nasazení (Vercel, zdarma)
 
