@@ -8,8 +8,9 @@ import type { BookForm, BookPeriod } from "@/content/books";
 import { pushBook } from "@/lib/book-store";
 import { BOOK_STATUS, STATUS_COLORS } from "@/lib/books";
 import { cn, pct } from "@/lib/utils";
+import { Shelf } from "./shelf";
 
-type Item = {
+export type BookItem = {
   slug: string;
   title: string;
   author: string;
@@ -25,10 +26,10 @@ type Item = {
 
 const FORMS: BookForm[] = ["próza", "poezie", "drama"];
 
-export function BookList({ books, periods }: { books: Item[]; periods: { id: BookPeriod; label: string; min: number }[] }) {
+export function BookList({ books, periods }: { books: BookItem[]; periods: { id: BookPeriod; label: string; min: number }[] }) {
   const [status, setStatus] = useState<Record<string, number>>(() => Object.fromEntries(books.map((b) => [b.slug, b.status])));
   const [filter, setFilter] = useState<number | null>(null);
-  const [drawn, setDrawn] = useState<Item | null>(null);
+  const [drawn, setDrawn] = useState<BookItem | null>(null);
   const [error, setError] = useState("");
 
   async function change(slug: string, next: number) {
@@ -98,6 +99,8 @@ export function BookList({ books, periods }: { books: Item[]; periods: { id: Boo
           </Card>
         )}
       </div>
+
+      <Shelf books={books} status={status} periods={periods} />
 
       <Card className="flex flex-wrap items-center gap-3">
         <Button variant="secondary" size="sm" onClick={draw}>

@@ -29,7 +29,7 @@ export function LiquidCircle({ value, size = 220, color = "var(--primary)", clas
 
 type Loader = "drops" | "wave" | "book" | "chain";
 const LOADERS: Record<string, Loader> = {
-  dashboard: "wave", focus: "wave", books: "book", subjects: "drops", review: "chain", plan: "wave", calendar: "chain", stats: "chain", tutor: "drops",
+  dashboard: "wave", focus: "wave", books: "book", subjects: "drops", review: "chain", plan: "wave", calendar: "chain", stats: "chain", tutor: "drops", map: "drops", lab: "chain",
 };
 
 /** Načítání: každá část appky má svoji animaci (podle adresy, takže server i prohlížeč vykreslí totéž). */

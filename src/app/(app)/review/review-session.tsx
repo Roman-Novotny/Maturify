@@ -5,9 +5,10 @@ import Link from "next/link";
 import { Badge, Button, buttonClass, Card, ProgressBar } from "@/components/ui";
 import { LiquidCircle } from "@/components/liquid";
 import type { Flashcard } from "@/lib/database.types";
-import { previewInterval, RATING_LABELS, type Rating } from "@/lib/srs";
+import { previewInterval, RATING_LABELS, schedule, type Rating } from "@/lib/srs";
 import { cn, plural } from "@/lib/utils";
 import { reviewFlashcard } from "../study-actions";
+import { ForgettingCurve } from "./forgetting-curve";
 
 type Item = { card: Flashcard; topicTitle: string; subjectShort: string; color: string };
 
@@ -24,12 +25,21 @@ export function ReviewSession({ items }: { items: Item[] }) {
   const [flipped, setFlipped] = useState(false);
   const [done, setDone] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [curve, setCurve] = useState<Parameters<typeof ForgettingCurve>[0] | null>(null);
   const [, startTransition] = useTransition();
   const current = queue[0];
 
   function rate(g: Rating) {
     if (!current) return;
     const item = current;
+    const now = new Date();
+    const next = schedule(item.card, g, now);
+    setCurve({
+      front: item.card.front,
+      stability: next.stability,
+      dueDays: (new Date(next.due_at).getTime() - now.getTime()) / 86_400_000,
+      interval: previewInterval(item.card, g, now),
+    });
     // Optimisticky: další karta hned, uložení běží na pozadí (server si stav přepočítá sám z DB).
     setFlipped(false);
     setQueue((q) => {
@@ -121,6 +131,7 @@ export function ReviewSession({ items }: { items: Item[] }) {
         </div>
       )}
       {error && <p className="text-sm text-danger">{error}</p>}
+      {curve && <ForgettingCurve key={done} {...curve} />}
       <p className="text-center text-xs text-muted pointer-coarse:hidden">Klávesy: mezerník = otočit, 1–4 = hodnocení</p>
     </div>
   );

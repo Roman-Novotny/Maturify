@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, BookOpen, CalendarCheck, Library, Layers, LayoutDashboard, Settings, Sparkles } from "lucide-react";
+import { BarChart3, BookOpen, CalendarCheck, Library, Network, Shapes, Layers, LayoutDashboard, Settings, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const NAV_ITEMS = [
@@ -12,12 +12,14 @@ export const NAV_ITEMS = [
   { href: "/review", label: "Opakování", icon: Layers },
   { href: "/plan", label: "Plán", icon: CalendarCheck, also: ["/calendar", "/focus"] },
   { href: "/stats", label: "Statistiky", icon: BarChart3 },
+  { href: "/map", label: "Mapa znalostí", icon: Shapes },
+  { href: "/lab", label: "Schémata", icon: Network },
   { href: "/tutor", label: "AI Tutor", icon: Sparkles },
   { href: "/settings", label: "Nastavení", icon: Settings },
 ] as const;
 
-// Na mobilu se do spodní lišty vejde 6 položek – statistiky a nastavení jsou v hlavičce.
-const MOBILE_ITEMS = NAV_ITEMS.filter((i) => i.href !== "/settings" && i.href !== "/stats");
+// Na mobilu se do spodní lišty vejde 6 položek – statistiky a nastavení jsou v hlavičce, mapa a schémata na přehledu.
+const MOBILE_ITEMS = NAV_ITEMS.filter((i) => !["/settings", "/stats", "/map", "/lab"].includes(i.href));
 
 function useIsActive() {
   const pathname = usePathname();

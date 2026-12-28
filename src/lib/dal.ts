@@ -131,6 +131,13 @@ export async function getMaterials(topicId: string) {
   return data.map((m) => ({ ...m, url: m.storage_path ? (urls.get(m.storage_path) ?? null) : null }));
 }
 
+/** Kdy jsi začal procvičovat (start cesty k maturitě). */
+export async function getFirstAttemptAt() {
+  const { supabase } = await requireUser();
+  const { data } = await supabase.from("attempts").select("created_at").order("created_at").limit(1);
+  return data?.[0]?.created_at ?? null;
+}
+
 export async function getTopicAttempts(topicId: string, limit = 30) {
   const { supabase } = await requireUser();
   const { data, error } = await supabase

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, Layers, Play, Sparkles, Timer } from "lucide-react";
+import { ChevronLeft, Layers, Network, Play, Sparkles, Timer } from "lucide-react";
 import { Badge, Button, buttonClass, Card, CardTitle, EmptyState, ProgressRing, ScoreText, Select } from "@/components/ui";
 import {
   getAiStatus,
@@ -17,6 +17,7 @@ import {
 } from "@/lib/dal";
 import { DIFFICULTY_LABELS } from "@/lib/subjects";
 import { cn, formatDate } from "@/lib/utils";
+import { labFor } from "@/lib/visuals";
 import { startTest } from "../../../../study-actions";
 import { CardsPanel } from "./cards-panel";
 import { MaterialsPanel } from "./materials-panel";
@@ -54,6 +55,7 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/su
   const tab: Tab = TABS.some((t) => t.id === sp.tab) ? (sp.tab as Tab) : materials.length ? "materials" : "questions";
   const p = progress.find((x) => x.topic_id === topic.id);
   const mastery = p?.mastery ?? 0;
+  const lab = labFor(topic.title);
   const base = `/subjects/${subject.id}/topics/${topic.id}`;
 
   return (
@@ -71,6 +73,11 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/su
           <h1 className="text-xl wrap-break-word sm:text-2xl font-semibold tracking-tight md:text-3xl">{topic.title}</h1>
           {topic.description && <p className="mt-2 max-w-2xl text-sm whitespace-pre-line text-muted">{topic.description}</p>}
           {p?.next_review_at && <p className="mt-2 text-xs text-muted">Další opakování: {formatDate(p.next_review_at)}</p>}
+          {lab && (
+            <Link href={`/lab?s=${lab}`} className={cn(buttonClass({ variant: "secondary", size: "sm" }), "mt-3")}>
+              <Network size={14} /> Animované schéma
+            </Link>
+          )}
           {ai.configured && ai.enabled && (
             <div className="mt-3 flex flex-wrap gap-2">
               <Link href={`/tutor?topic=${topic.id}&mode=explain`} className={buttonClass({ variant: "secondary", size: "sm" })}>

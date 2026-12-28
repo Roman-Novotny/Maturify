@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Package } from "lucide-react";
+import { History, Package } from "lucide-react";
 import { buttonClass, PageHeader } from "@/components/ui";
 import { BOOKS, PERIODS } from "@/content/books";
 import { getBookStates } from "@/lib/dal";
@@ -18,9 +18,14 @@ export default async function BooksPage() {
         title="Knížky"
         subtitle="Tvých 20 děl k ústní zkoušce z češtiny – čtení, rozbory, kvízy a kartičky."
         action={
-          <Link href="/packs?subject=cj" className={buttonClass({ variant: "secondary" })}>
-            <Package size={16} /> Přidat do Opakování
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/books/osa" className={buttonClass({ variant: "secondary" })}>
+              <History size={16} /> Časová osa
+            </Link>
+            <Link href="/packs?subject=cj" className={buttonClass({ variant: "secondary" })}>
+              <Package size={16} /> Přidat do Opakování
+            </Link>
+          </div>
         }
       />
       <BookList

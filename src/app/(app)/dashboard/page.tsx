@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, BookOpen, Flame, Waves, CalendarClock, CheckCircle2, Circle, Layers, Lightbulb, ListChecks, Target, TrendingUp } from "lucide-react";
+import { AlertTriangle, ArrowRight, BookOpen, History, Network, Shapes, Waves, CalendarClock, CheckCircle2, Circle, Layers, Lightbulb, ListChecks, Target, TrendingUp } from "lucide-react";
 import { Badge, buttonClass, Card, CardTitle, EmptyState, ProgressBar, ProgressRing, ScoreText, SubjectIcon } from "@/components/ui";
 import {
   countDueFlashcards,
   getBookStates,
   getExamDates,
+  getFirstAttemptAt,
   getFlashcardReviews,
   getProfile,
   getProgress,
@@ -17,6 +18,7 @@ import {
   getTopics,
   requireUser,
 } from "@/lib/dal";
+import { DailyVessel, ExamRoad, StreakFlame } from "@/components/visuals/dashboard";
 import { ensureTodayPlan, recordReadinessSnapshot } from "@/lib/plan-service";
 import { getBook } from "@/content/books";
 import { currentStreak, dailyMinutes } from "@/lib/stats";
@@ -39,7 +41,7 @@ export default async function DashboardPage() {
   ]);
 
   const since = `${addDays(todayISO(), -STREAK_DAYS)}T00:00:00Z`;
-  const [profile, subjects, topics, progress, exams, tasks, attempts, runs, dueCards, books, sessions, reviews] = await Promise.all([
+  const [profile, subjects, topics, progress, exams, tasks, attempts, runs, dueCards, books, sessions, reviews, firstAttempt] = await Promise.all([
     getProfile(),
     getSubjects(),
     getTopics(),
@@ -52,8 +54,12 @@ export default async function DashboardPage() {
     getBookStates(),
     getStudySessions(since),
     getFlashcardReviews(since),
+    getFirstAttemptAt(),
   ]);
-  const streak = currentStreak(dailyMinutes(sessions, reviews, todayISO(), STREAK_DAYS));
+  const days = dailyMinutes(sessions, reviews, todayISO(), STREAK_DAYS);
+  const streak = currentStreak(days);
+  const todayMinutes = days.at(-1)?.minutes ?? 0;
+  const now = new Date().getTime();
   const openBook = books
     .filter((b) => b.read_at && b.pos > 0 && b.pos < 1 && getBook(b.slug))
     .sort((a, b) => b.read_at!.localeCompare(a.read_at!))[0];
@@ -77,17 +83,36 @@ export default async function DashboardPage() {
         <p className="text-sm text-muted">{formatDate(new Date().toISOString())}</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight md:text-3xl">Ahoj{firstName && `, ${firstName}`} 👋</h1>
         </div>
-        <div className="flex items-center gap-2">
-          {streak > 0 && (
-            <Link href="/stats" className={buttonClass({ variant: "secondary" })}>
-              <Flame size={16} className="flame text-warning" /> {streak} {plural(streak, ["den", "dny", "dní"])} v řadě
-            </Link>
-          )}
+        <div className="flex flex-wrap items-center gap-2">
+          <StreakFlame streak={streak} today={todayMinutes > 0} />
           <Link href="/focus" className={buttonClass()}>
             <Waves size={16} /> Soustředění
           </Link>
         </div>
       </header>
+
+      <div className="grid gap-4 min-[900px]:grid-cols-[1fr_1.4fr]">
+        <DailyVessel minutes={todayMinutes} goal={minutesForDate(profile?.minutes_by_weekday ?? [], todayISO())} />
+        <ExamRoad
+          studied={progress.filter((p) => p.attempts_count > 0).length}
+          total={topics.length}
+          start={firstAttempt ? new Date(firstAttempt).getTime() : now}
+          exam={oral ?? written ?? null}
+          now={now}
+        />
+      </div>
+
+      <nav className="grid grid-cols-3 gap-2 sm:gap-4" aria-label="Vizuály">
+        {[
+          { href: "/map", label: "Mapa znalostí", icon: Shapes },
+          { href: "/books/osa", label: "Časová osa", icon: History },
+          { href: "/lab", label: "Schémata", icon: Network },
+        ].map(({ href, label, icon: Icon }) => (
+          <Link key={href} href={href} className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-panel p-3 text-center text-sm font-medium hover:border-primary/50 sm:flex-row sm:justify-center">
+            <Icon size={20} className="text-primary" /> {label}
+          </Link>
+        ))}
+      </nav>
 
       {/* Odpočty + celková připravenost */}
       <div className="grid gap-4 min-[560px]:grid-cols-2 min-[1160px]:grid-cols-3">

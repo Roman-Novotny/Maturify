@@ -42,17 +42,21 @@ function splash(layer: HTMLElement, x: number, y: number, big: boolean) {
     box.append(d);
     const a = turn + (i / n) * Math.PI * 2;
     const r = (big ? 70 : 24) + Math.random() * (big ? 60 : 16);
-    d.animate(
+    const anim = d.animate(
       [
         { transform: "translate(-50%,-50%) scale(.4)", opacity: 0.9 },
         { transform: `translate(calc(-50% + ${Math.cos(a) * r}px), calc(-50% + ${Math.sin(a) * r}px)) scale(1)`, opacity: 0.9, offset: 0.55 },
-        { transform: `translate(calc(-50% + ${Math.cos(a) * r * 1.1}px), calc(-50% + ${Math.sin(a) * r * 1.1 + (big ? 40 : 10)}px)) scale(0)`, opacity: 0.9 },
+        { transform: `translate(calc(-50% + ${Math.cos(a) * r * 1.1}px), calc(-50% + ${Math.sin(a) * r * 1.1 + (big ? 40 : 10)}px)) scale(.12)`, opacity: 0 },
       ],
       { duration: (big ? 900 : 520) + Math.random() * 160, easing: "cubic-bezier(.15,.7,.3,1)", fill: "both" },
     );
+    // Prázdný obal s filtrem by se vykreslil jako černý čtverec, proto mizí s poslední kapkou.
+    anim.onfinish = () => {
+      d.remove();
+      if (!box.childElementCount) box.remove();
+    };
   }
   layer.append(box);
-  setTimeout(() => box.remove(), 1200);
 }
 
 export function Juice() {

@@ -92,6 +92,11 @@ do jeho soukromé složky ve Storage (`materials/<user_id>/books/`). Stavy, pozi
 Gumová tlačítka a kapky řeší na jednom místě `components/juice.tsx`, tekuté prvky `components/liquid.tsx`, zbytek je v
 `globals.css`. Vypínají se v Nastavení (`data-motion="calm"`) a samy při systémovém omezení pohybu.
 
+## Vizuály
+
+Mapa znalostí (`/map`), časová osa (`/books/osa`), síťová schémata (`/lab`), police v Knížkách, křivka zapomínání v Opakování
+a na přehledu denní nádoba, plamínek a cesta k maturitě. Výpočty jsou v `lib/visuals.ts` (s testy).
+
 ## Nasazení (Vercel, zdarma)
 
 ```bash
