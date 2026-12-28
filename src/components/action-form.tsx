@@ -34,8 +34,8 @@ export function ActionForm({
   }, [state, resetOnSuccess, onSuccess]);
 
   return (
-    <form ref={ref} action={formAction} className={cn(className)} aria-busy={pending}>
-      <fieldset disabled={pending} className="contents">
+    <form ref={ref} action={formAction} aria-busy={pending}>
+      <fieldset disabled={pending} className={cn("min-w-0", className)}>
         {children}
       </fieldset>
       {state?.error && <p className="mt-2 text-sm text-danger">{state.error}</p>}

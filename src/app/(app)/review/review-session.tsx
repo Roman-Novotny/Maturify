@@ -104,7 +104,8 @@ export function ReviewSession({ items }: { items: Item[] }) {
           {flipped ? (
             <div className="flip-in mt-6 border-t border-border pt-6 text-lg whitespace-pre-line text-muted">{current.card.back}</div>
           ) : (
-            <p className="mt-10 text-center text-sm text-muted">Klikni nebo zmáčkni mezerník pro otočení</p>
+            <p className="mt-10 text-center text-sm text-muted"><span className="pointer-coarse:hidden">Klikni nebo zmáčkni mezerník pro otočení</span>
+              <span className="pointer-fine:hidden">Klepni pro otočení</span></p>
           )}
         </Card>
       </button>
@@ -120,7 +121,7 @@ export function ReviewSession({ items }: { items: Item[] }) {
         </div>
       )}
       {error && <p className="text-sm text-danger">{error}</p>}
-      <p className="text-center text-xs text-muted">Klávesy: mezerník = otočit, 1–4 = hodnocení</p>
+      <p className="text-center text-xs text-muted pointer-coarse:hidden">Klávesy: mezerník = otočit, 1–4 = hodnocení</p>
     </div>
   );
 }

@@ -68,7 +68,7 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/su
             <Badge color={subject.color}>{subject.short}</Badge>
             <Badge color="var(--muted)">{DIFFICULTY_LABELS[topic.difficulty]}</Badge>
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">{topic.title}</h1>
+          <h1 className="text-xl wrap-break-word sm:text-2xl font-semibold tracking-tight md:text-3xl">{topic.title}</h1>
           {topic.description && <p className="mt-2 max-w-2xl text-sm whitespace-pre-line text-muted">{topic.description}</p>}
           {p?.next_review_at && <p className="mt-2 text-xs text-muted">Další opakování: {formatDate(p.next_review_at)}</p>}
           {ai.configured && ai.enabled && (

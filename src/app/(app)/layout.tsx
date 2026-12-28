@@ -60,7 +60,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl px-4 pt-6 pb-28 md:px-8 md:pt-10 md:pb-12">{children}</main>
+      <main className="mx-auto w-full max-w-6xl min-w-0 overflow-x-clip px-4 pt-6 pb-28 md:px-8 md:pt-10 md:pb-12">{children}</main>
       <BottomNav />
       <OfflineSync />
     </div>

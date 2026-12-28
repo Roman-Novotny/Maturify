@@ -69,11 +69,11 @@ export default async function PlanPage() {
             <ProgressBar value={total ? done / total : 0} color="var(--success)" />
           </div>
           {tasks.length ? (
-            <ul className="space-y-1">
+            <ul className="space-y-2">
               {tasks.map((t) => {
                 const subject = t.subject_id ? subjectById.get(t.subject_id) : undefined;
                 return (
-                  <li key={t.id} className="group flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-panel-2">
+                  <li key={t.id} className="group flex items-center gap-2 rounded-xl sm:gap-3 sm:px-2 py-2 hover:bg-panel-2">
                     <form action={toggleTask} className="flex">
                       <input type="hidden" name="id" value={t.id} />
                       <input type="hidden" name="done" value={String(!t.done_at)} />
@@ -87,10 +87,12 @@ export default async function PlanPage() {
                       </button>
                     </form>
                     <div className="min-w-0 flex-1">
-                      <p className={`truncate text-sm ${t.done_at ? "text-muted line-through" : ""}`}>{t.title}</p>
-                      <p className="text-xs text-muted">{KIND_LABEL[t.kind]} · {t.minutes} min</p>
+                      <p className={`line-clamp-3 text-sm wrap-break-word ${t.done_at ? "text-muted line-through" : ""}`}>{t.title}</p>
+                      <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+                        {subject && <Badge color={subject.color}>{subject.short}</Badge>}
+                        {KIND_LABEL[t.kind]} · {t.minutes} min
+                      </p>
                     </div>
-                    {subject && <Badge color={subject.color}>{subject.short}</Badge>}
                     {!t.done_at && <TaskTimer taskId={t.id} plannedMinutes={t.minutes} />}
                     <form action={deleteTask}>
                       <input type="hidden" name="id" value={t.id} />
@@ -137,7 +139,7 @@ export default async function PlanPage() {
               <li key={day.date} className="rounded-xl bg-panel-2 p-3">
                 <p className="mb-2 flex justify-between text-sm font-medium capitalize">
                   {shortDay(day.date)}
-                  <span className="text-xs font-normal text-muted">{day.minutes} min</span>
+                  <span className="text-xs font-normal normal-case text-muted">{day.minutes} min</span>
                 </p>
                 {day.items.length ? (
                   <ul className="space-y-1 text-xs text-muted">

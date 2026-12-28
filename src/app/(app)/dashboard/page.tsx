@@ -353,7 +353,7 @@ function Countdown({ label, exam }: { label: string; exam?: { exam_at: string; l
       <p className="mt-2 text-4xl font-semibold tracking-tight">
         {days} <span className="text-base font-normal text-muted">{plural(days, ["den", "dny", "dní"])}</span>
       </p>
-      <p className="mt-1 truncate text-xs text-muted">
+      <p className="mt-1 text-xs text-muted">
         {exam.label} · {formatDate(exam.exam_at)}
       </p>
     </Card>
